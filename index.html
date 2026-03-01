@@ -1,0 +1,238 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игра: Сравни</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game-container {
+    background: white;
+    border-radius: 30px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 750px;
+    width: 100%;
+    text-align: center;
+}
+
+h1 {
+    color: #5a67d8;
+    font-size: 2.7em;
+    margin-bottom: 15px;
+}
+
+.progress {
+    background: #e2e8f0;
+    border-radius: 20px;
+    height: 30px;
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #48bb78, #38a169);
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.expression-box {
+    font-size: 3.2em;
+    font-weight: bold;
+    color: #3182ce;
+    margin: 40px 0;
+    padding: 30px;
+    background: #ebf8ff;
+    border-radius: 20px;
+    border: 4px dashed #3182ce;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+.expression-box.wrong {
+    color: #e53e3e;
+    background: #fff5f5;
+    border-color: #e53e3e;
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    0%,100% {transform: translateX(0);}
+    25% {transform: translateX(-10px);}
+    75% {transform: translateX(10px);}
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.btn {
+    padding: 20px 40px;
+    font-size: 2em;
+    font-weight: bold;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-4px);
+}
+
+.btn-more { background: linear-gradient(135deg,#48bb78,#38a169);}
+.btn-less { background: linear-gradient(135deg,#ed8936,#dd6b20);}
+.btn-equal { background: linear-gradient(135deg,#667eea,#764ba2);}
+
+.flowers {
+    min-height: 60px;
+    font-size: 2em;
+    margin-bottom: 20px;
+}
+
+.result {
+    font-size: 2em;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.start-btn {
+    padding: 15px 30px;
+    font-size: 1.5em;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+    <h1>🎮 Сравни выражения</h1>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar">0/10</div>
+    </div>
+
+    <div class="expression-box" id="expression">
+        Нажми "Начать игру"
+    </div>
+
+    <div class="buttons">
+        <button class="btn btn-more" onclick="checkAnswer('>')">&gt;</button>
+        <button class="btn btn-less" onclick="checkAnswer('<')">&lt;</button>
+        <button class="btn btn-equal" onclick="checkAnswer('=')">=</button>
+    </div>
+
+    <div class="flowers" id="flowers"></div>
+
+    <button class="start-btn" onclick="startGame()">🚀 Начать игру</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+
+const expressions = [
+{text:"5+2 ? 3+3",answer:">"},
+{text:"3+4 ? 6+4",answer:"<"},
+{text:"2+7 ? 6+3",answer:"="},
+{text:"9-4 ? 8-5",answer:">"},
+{text:"30+50 ? 100-10",answer:"<"},
+{text:"20+40 ? 80-20",answer:"="},
+{text:"6+4 ? 5+3",answer:">"},
+{text:"5+3 ? 2+8",answer:"<"},
+{text:"60+30 ? 90",answer:"="},
+{text:"10-7 ? 9-5",answer:"<"}
+];
+
+let current=0;
+let score=0;
+
+function startGame(){
+    current=0;
+    score=0;
+    document.getElementById("flowers").innerHTML=""; // очищаются ТОЛЬКО здесь
+    document.getElementById("result").innerText="";
+    nextQuestion();
+}
+
+function nextQuestion(){
+    if(current<10){
+        document.getElementById("expression").classList.remove("wrong");
+        document.getElementById("expression").innerText=expressions[current].text;
+        updateProgress();
+    } else {
+        showResult();
+    }
+}
+
+function checkAnswer(choice){
+    if(current>=10)return;
+
+    if(choice===expressions[current].answer){
+        score++;
+        const flower=document.createElement("span");
+        flower.textContent="🌸";
+        document.getElementById("flowers").appendChild(flower);
+    } else {
+        document.getElementById("expression").classList.add("wrong");
+    }
+
+    current++;
+    setTimeout(nextQuestion,800);
+}
+
+function updateProgress(){
+    const bar=document.getElementById("progressBar");
+    bar.style.width=(current/10*100)+"%";
+    bar.innerText=current+"/10";
+}
+
+function showResult(){
+    let message="";
+    if(score>=9) message="Здорово! Ты молодец!";
+    else if(score>=7) message="Хорошо!";
+    else if(score>=5) message="Надо постараться!";
+    else message="Ой-ой-ой!";
+
+    document.getElementById("result").innerText=message+" ("+score+" из 10)";
+}
+
+</script>
+
+</body>
+</html>
+</html>
